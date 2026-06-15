@@ -2,6 +2,11 @@ import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import type { WaveformData, PhasePick, Station, SeismicEvent } from '../types'
 
+export interface ViewRange {
+  start: number
+  end: number
+}
+
 export const useSeismicStore = defineStore('seismic', () => {
   const waveform = ref<WaveformData | null>(null)
   const picks = ref<PhasePick[]>([])
@@ -10,6 +15,7 @@ export const useSeismicStore = defineStore('seismic', () => {
   const ltaWindow = ref(10.0)
   const threshold = ref(3.5)
   const isLoading = ref(false)
+  const viewRange = ref<ViewRange | null>(null)
   const events = ref<SeismicEvent[]>([
     { id: '1', magnitude: 4.2, depth: 12.5, originTime: '2025-01-15T08:23:41Z', location: '四川雅安' },
     { id: '2', magnitude: 3.8, depth: 8.3, originTime: '2025-01-14T14:12:05Z', location: '云南大理' },
@@ -77,6 +83,14 @@ export const useSeismicStore = defineStore('seismic', () => {
     ]
   }
 
+  function setViewRange(range: ViewRange) {
+    viewRange.value = range
+  }
+
+  function clearViewRange() {
+    viewRange.value = null
+  }
+
   function staLtaPicking(): PhasePick[] {
     if (!waveform.value) return []
     const data = waveform.value.bhz
@@ -133,7 +147,8 @@ export const useSeismicStore = defineStore('seismic', () => {
 
   return {
     waveform, picks, selectedStation, staWindow, ltaWindow, threshold,
-    isLoading, events, stations,
-    loadMockData, staLtaPicking, uploadAndAnalyze, generateMockWaveform
+    isLoading, events, stations, viewRange,
+    loadMockData, staLtaPicking, uploadAndAnalyze, generateMockWaveform,
+    setViewRange, clearViewRange
   }
 })
